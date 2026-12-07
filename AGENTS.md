@@ -11,7 +11,13 @@ on 2026-11-25 as a GitHub Release tarball. v1.0.1 added the container image
 (SPEC-54) and composite GitHub Action (SPEC-55) and publishes
 `ghcr.io/wmordy/specweaver` on release tags (SPEC-57); v1.0.2 renames the action
 to `SpecWeaver k6 Load Test` for GitHub Marketplace, because the bare name
-belongs to an unrelated organization. npm publishing is parked in SPEC-53.
+belongs to an unrelated organization. The npm package is named
+`@wmordy/specweaver` and publishing is automated by
+`.github/workflows/npm-publish.yml` (SPEC-61/SPEC-62, OIDC trusted publishing),
+but no registry publish has happened yet; the human bootstrap is tracked in
+SPEC-53, so the release tarball remains the install channel. SPEC-63 adds
+`llms.txt` and `docs/agent-quickstart.md`; SPEC-64 aligned the npm wording
+across the docs.
 Phase status, work order, and limitations live
 in [ROADMAP.md](ROADMAP.md) — do not duplicate them here. The Kanban board is
 the source of truth for ticket status; ROADMAP tables can lag it.
@@ -35,6 +41,7 @@ the source of truth for ticket status; ROADMAP tables can lag it.
 | `action.yml` | Composite GitHub Action: resolves and installs the release tarball, sets up k6, runs the CLI, exposes `results-file`/`specweaver-version`. |
 | `.github/scripts/resolve-tarball-url.sh` | Maps `latest` or `vX.Y.Z` to the release tarball URL and rejects anything else. |
 | `.github/workflows/ghcr-publish.yml` | Publishes `ghcr.io/wmordy/specweaver` on `v*` tags (version guard, linux/amd64, provenance + SBOM). |
+| `.github/workflows/npm-publish.yml` | Publishes `@wmordy/specweaver` to npm on `v*` tags via OIDC trusted publishing (version guard, already-published skip, header runbook). |
 | `.github/workflows/smoke.yml` | PR/push smoke jobs: build and run the container, and run `uses: ./` with and without `install-k6`. |
 
 - `test/` — unit and integration suites (see [Test layout](#test-layout)); `test/support/` holds shared helpers.
@@ -159,5 +166,8 @@ k6 rules:
   [examples/poc-api/README.md](examples/poc-api/README.md).
 - Live e2e behavior and env vars: [e2e/README.md](e2e/README.md).
 - Minimal configs: [samples/](samples/).
+- Agent quickstart (config → run → results, common failures):
+  [docs/agent-quickstart.md](docs/agent-quickstart.md); quotable repository
+  summary: [llms.txt](llms.txt).
 - CI: [.github/workflows/ci.yml](.github/workflows/ci.yml). Build config:
   [package.json](package.json), [tsconfig.json](tsconfig.json).

@@ -1,0 +1,26 @@
+# SpecWeaver
+
+> A Node CLI that turns OpenAPI 3.0/3.1 definitions plus a YAML config into dependency-free k6 load tests, runs them with real k6, and writes a results JSON.
+
+Base URL: https://raw.githubusercontent.com/WMordy/SpecWeaver/master/
+
+SpecWeaver is not a k6 replacement, a hosted load-testing service, or an SLA/benchmark tool. It is a small, deterministic front end from OpenAPI to k6. It requires Node 20.19+/22.13+/23.5+/24+, npm >= 10, and real k6 v2.x on `PATH`; it never installs k6. It is not published to the npm registry.
+
+Install from any working channel:
+
+- Latest release tarball: `npm i -g https://github.com/WMordy/SpecWeaver/releases/latest/download/specweaver.tgz`
+- Container image (linux/amd64): `docker run --rm ghcr.io/wmordy/specweaver:latest --version`
+- GitHub Action: `uses: WMordy/SpecWeaver@v1.0.2`
+
+A run prints a console summary (`Outcome`, per-operation checks, `Results file`) and writes a results JSON to `--out`, the config `output`, or `specweaver-results.json`. Exit codes: `0` success, `1` k6 failure or a failed `--fail-on-check-failure`, `2` config/spec/preflight error. Failing checks do not change the exit code unless `--fail-on-check-failure` is passed.
+
+## Docs
+
+- [README.md](README.md): install, config, CLI, exit codes, results, and limitations.
+- [AGENTS.md](AGENTS.md): repository layout, build/test commands, and conventions.
+- [ROADMAP.md](ROADMAP.md): phase status and deferred scope.
+- [examples/README.md](examples/README.md): runnable gallery and expected output.
+- [samples/specweaver.config.yaml](samples/specweaver.config.yaml): annotated sample config.
+- [samples/specweaver.zero-override.yaml](samples/specweaver.zero-override.yaml): minimal `operations: all` config.
+- [docs/agent-quickstart.md](docs/agent-quickstart.md): copy-paste workflow from config to results.
+- [SpecWeaver on GitHub](https://github.com/WMordy/SpecWeaver): source, releases, and issues.

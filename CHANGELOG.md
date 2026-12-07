@@ -7,6 +7,28 @@ source of truth for ticket status and limitations; this file summarizes what
 shipped. Each bullet names the test suite, commit, or board record that covers
 it.
 
+## [Unreleased]
+
+npm packaging and agent discovery. No runtime, CLI, config, or emitted-script
+change, and **no npm publish has happened yet**: the GitHub Release tarball
+remains the install channel until the human bootstrap tracked in SPEC-53
+completes.
+
+- Package renamed to `@wmordy/specweaver` with `publishConfig.access: "public"`
+  and expanded keywords. Release tarballs keep the unscoped
+  `specweaver-<version>.tgz` / `specweaver.tgz` names (SPEC-61).
+- `.github/workflows/npm-publish.yml` publishes `v*` tags to npm through OIDC
+  trusted publishing (Node 24 + npm >=11.5.1, version guard, already-published
+  skip, `concurrency: npm-publish`); `test/workflow-npm-publish.test.js` locks
+  the contract (SPEC-62; `npm test` 415/415).
+- `llms.txt` provides a short quotable repository summary and
+  `docs/agent-quickstart.md` the copy-paste config → run → results path; both
+  are linked from README and AGENTS.md (SPEC-63; link validator 7 files / 171
+  links, 0 errors).
+- README, AGENTS.md, ROADMAP, and this file describe the npm channel as
+  automated but not yet published; ROADMAP records the bootstrap steps and the
+  2-day trusted-publisher expiry (SPEC-64).
+
 ## [1.0.2] — 2026-12-02
 
 Marketplace metadata release. No runtime, CLI, config, or emitted-script change:

@@ -1,0 +1,177 @@
+# Publish @wmordy/specweaver to npm via OIDC trusted publishing.
+#
+# The filename of this workflow is part of the OIDC contract below: a
+# trusted-publisher entry on npmjs.com names this exact file, so renaming
+# `.github/workflows/npm-publish.yml` breaks publishing. This header is the
+# one-time setup runbook; keep it next to the contract it configures.
+#
+# One-time setup (a human does this once, before the first automated publish):
+#
+# 1. `npm login` with an account that has 2FA enrolled (the local token may be
+#    expired; re-authenticate first). To create the trusted publisher from the
+#    CLI you also need npm >= 11.15.0 for `npm trust`; the npmjs.com UI is
+#    equivalent and avoids the local upgrade.
+#
+# 2. Bootstrap the FIRST publish by hand. npm cannot attach a trusted publisher
+#    to a package that does not exist yet, so publish once manually before this
+#    workflow can run. Recommended: from a clean checkout of the matching tag
+#    tree, run `npm ci && npm run build && npm publish --access public` so the
+#    registry matches the shipped tarball. (Publishing any version also creates
+#    the package record, at the cost of a stray version.)
+#
+# 3. On npmjs.com -> package -> Settings -> Trusted publishing -> add a GitHub
+#    Actions publisher with these exact fields:
+#      - Organization or user: WMordy
+#      - Repository:           SpecWeaver
+#      - Workflow filename:    npm-publish.yml   (case-sensitive, no path)
+#      - Environment:          (leave blank - this workflow declares none)
+#      - Allowed action:       must permit a direct `npm publish`
+#                              (a staged-only setting makes this run fail 403)
+#
+# 4. Timing trap: a newly created trusted-publisher entry expires if it does
+#    not complete a successful publish within 2 days. Create it right before
+#    bumping and tagging, and be ready to re-create it if the window lapses.
+#
+# Release flow: bump package.json, commit, push a `v<version>` tag. This
+# workflow, publish.yml (GitHub release) and ghcr-publish.yml (container) all
+# run from the same tag. Provenance/SBOM attestations are generated
+# automatically for a public repo/package with id-token: write; no flag needed.
+
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+# Serialize publishes: two tags running at once could race on the shared
+# :latest dist-tag.
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Guard tag and check the registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.probe.outputs.publish }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # The tag must be exactly v{package.json version}. This runs before any
+      # registry call or npm auth so a bad tag never touches the network.
+      - name: Verify the tag matches the package version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package version ${version}"
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "tag ${GITHUB_REF_NAME} matches package version ${version}"
+
+      # Decide whether to publish. Only an explicit E404 for the exact version
+      # means "not published yet"; any other failure aborts rather than risking
+      # a blind publish. A newer published version means a late/mis-ordered tag.
+      - name: Check whether this version is already published
+        id: probe
+        env:
+          PACKAGE: "@wmordy/specweaver"
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+
+          set +e
+          output="$(npm view "${PACKAGE}@${version}" version 2>&1)"
+          status=$?
+          set -e
+
+          if [ "${status}" -eq 0 ]; then
+            echo "::notice::${PACKAGE}@${version} is already on the registry; skipping publish."
+            echo "publish=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if ! printf '%s\n' "${output}" | grep -qE 'E404|404 Not Found'; then
+            echo "::error::npm view ${PACKAGE}@${version} failed for a reason other than a 404 (exit ${status}); refusing to publish."
+            printf '%s\n' "${output}"
+            exit 1
+          fi
+
+          latest="$(npm view "${PACKAGE}" version 2>/dev/null || true)"
+          if [ -n "${latest}" ] && [ "$(printf '%s\n%s\n' "${version}" "${latest}" | sort -V | tail -n1)" != "${version}" ]; then
+            echo "::error::${PACKAGE}@${version} is not published but ${latest} is newer; refusing a late or mis-ordered tag."
+            exit 1
+          fi
+
+          echo "publish=true" >> "${GITHUB_OUTPUT}"
+          echo "${PACKAGE}@${version} is not published yet; proceeding."
+
+  publish:
+    name: Publish @wmordy/specweaver
+    needs: guard
+    if: needs.guard.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      # Trusted publishing needs npm >= 11.5.1. Install it explicitly, then
+      # verify the floor so a future setup-node change cannot silently regress.
+      - name: Install npm 11.5.1 or newer
+        run: npm install -g npm@^11.5.1
+
+      - name: Verify the npm CLI meets the trusted-publishing floor
+        run: |
+          set -euo pipefail
+          floor="11.5.1"
+          current="$(npm --version)"
+          lowest="$(printf '%s\n%s\n' "${floor}" "${current}" | sort -V | head -n1)"
+          if [ "${lowest}" != "${floor}" ]; then
+            echo "::error::npm ${current} is below the trusted-publishing floor ${floor}; trusted publishing requires npm >= ${floor}."
+            exit 1
+          fi
+          echo "npm ${current} meets the trusted-publishing floor ${floor}"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build CLI
+        run: npm run build
+
+      # Prove exactly what will ship: the scoped name at the guarded version,
+      # with public access, before the real publish.
+      - name: Verify package contents and access
+        env:
+          PACKAGE: "@wmordy/specweaver"
+        run: |
+          set -euo pipefail
+          version="${{ needs.guard.outputs.version }}"
+          output="$(npm publish --dry-run 2>&1)"
+          printf '%s\n' "${output}"
+          printf '%s\n' "${output}" | grep -qF "${PACKAGE}@${version}"
+          printf '%s\n' "${output}" | grep -qF "public access"
+
+      - name: Publish to npm
+        run: npm publish

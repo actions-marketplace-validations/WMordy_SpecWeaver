@@ -54,9 +54,12 @@ jobs:
 
       - name: Pack the release tarball
         run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
           mkdir -p release
           npm pack --ignore-scripts --pack-destination release
-          cp "$(ls release/specweaver-*.tgz)" release/specweaver.tgz
+          mv "release/wmordy-specweaver-${version}.tgz" "release/specweaver-${version}.tgz"
+          cp "release/specweaver-${version}.tgz" release/specweaver.tgz
           (cd release && sha256sum *.tgz > SHA256SUMS)
           ls -l release
 

@@ -48,8 +48,10 @@ OpenAPI to k6.
 
 ## Install and requirements
 
-SpecWeaver is a Node CLI distributed as a GitHub Release tarball; it is not
-published to the npm registry. It needs **Node.js 20.19+/22.13+/23.5+/24+**,
+SpecWeaver is a Node CLI distributed as a GitHub Release tarball. Its npm
+package is prepared as `@wmordy/specweaver` with automated trusted publishing,
+but the registry publish has **not** happened yet, so the tarball remains the
+recommended channel. It needs **Node.js 20.19+/22.13+/23.5+/24+**,
 **npm >= 10**, and **real k6 v2.x on `PATH`**. SpecWeaver never installs k6.
 
 All three entry points take the same YAML config:
@@ -79,6 +81,14 @@ k6 version             # k6 v2.x
 | One-off, no install | `npm exec --yes --package=github:WMordy/SpecWeaver#v1.0.2 -- specweaver --version` | Try it without changing global packages; npm builds `dist/` via `prepare`. |
 | Project dependency | `npm i github:WMordy/SpecWeaver#v1.0.2` then `npx specweaver` | Pin SpecWeaver inside a project. |
 | From a checkout | `npm ci && npm run build && npm i -g .` | Contributing or modifying SpecWeaver. |
+| npm registry (pending) | — (first publish not performed) | Automated via [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml) once a maintainer bootstraps the package; not installable today. |
+
+The npm package name `@wmordy/specweaver` and its OIDC trusted-publishing
+workflow are prepared (SPEC-61/SPEC-62), but no version exists on the registry:
+the first publish needs a maintainer with npm 2FA, after which the workflow
+publishes future `v*` tags automatically. Until then the release tarball above is
+the supported install; [ROADMAP.md](ROADMAP.md#packaging-and-distribution)
+records the remaining bootstrap steps.
 
 Global installs from git (`npm i -g github:...`) are **not** supported: npm does
 not install a git dependency's devDependencies, so `dist/` cannot be built. Use
@@ -909,9 +919,9 @@ supported ones.
 ## Limitations
 
 The authoritative limitations live in
-[`ROADMAP.md`](ROADMAP.md#p2-limitations) (see also
-[P2 outcome](ROADMAP.md#p2-outcome) and
-[P3 limitations / non-goals](ROADMAP.md#p3-limitations--non-goals)). Deferred
+[`ROADMAP.md`](ROADMAP.md#deferred-and-out-of-scope-current); the P2 and P3
+records are kept as [P2 outcome](ROADMAP.md#p2-outcome) and
+[P3 limitations / non-goals](ROADMAP.md#p3-limitations--non-goals). Deferred
 means **not available**, not partially supported:
 
 - **Selectors are additive only.** `operationId`, tags, and path-pattern
@@ -1182,6 +1192,10 @@ specweaver --config specweaver.config.yaml --vus 10 --duration 30s
   are never printed.
 - Minimal examples: [`samples/`](samples/) and the
   [configuration reference](#configuration).
+
+For a copy-paste workflow (config → run → read results → common failures), see
+[`docs/agent-quickstart.md`](docs/agent-quickstart.md); [`llms.txt`](llms.txt) is
+a short, quotable repository summary.
 
 If you are **changing** SpecWeaver, read [`AGENTS.md`](AGENTS.md) first: repo
 layout, canonical build/test commands, test layout, conventions, ticket

@@ -5,15 +5,32 @@ priorities change; the Kanban board remains the source of truth for ticket statu
 
 - **Project:** SpecWeaver (`SPEC`) — `01M57WNZ2HM1QNBMD684YFXK7D`
 - **Audit of record:** SPEC-12 (closed) — `01M5CJ3JWM0S79R1GNVEEVJ5GX`
-- **Snapshot:** 2026-11-25
+- **Snapshot:** 2026-12-02
 
 ## Where we are
 
 P5 (public-release readiness) is complete: SPEC-42…51 are `done`, and v1.0.0
 was released on 2026-11-25 as a GitHub Release tarball (tag `v1.0.0` on
-`f509035`; `specweaver-1.0.0.tgz` + `SHA256SUMS`). It has **not** been
-published to npm; that path is parked in SPEC-53. The paragraphs that follow
-describe earlier snapshots and are kept as recorded.
+`f509035`; `specweaver-1.0.0.tgz` + `SHA256SUMS`).
+
+Distribution work after P5 shipped as P6 (SPEC-52, SPEC-54…58), all `done` and
+on `master`. v1.0.1 (2026-12-02) added the container image and the composite
+GitHub Action and began publishing `ghcr.io/wmordy/specweaver` on release tags;
+v1.0.2 (2026-12-02) renamed the action to `SpecWeaver k6 Load Test` and listed
+it on GitHub Marketplace. SpecWeaver therefore has three live entry points — the
+CLI tarball, the action, and the image (`:<version>`, `:v<version>`, `:latest`,
+linux/amd64).
+
+The npm channel is automated but not live: SPEC-61 renamed the package to
+`@wmordy/specweaver` with public access and SPEC-62 added
+`.github/workflows/npm-publish.yml` (OIDC trusted publishing), but no version has
+been published — both `@wmordy/specweaver` and `specweaver` still return 404 — and
+the first publish is a human bootstrap tracked in SPEC-53. SPEC-59 (baseline
+audit), SPEC-60 (this file's reconciliation), and SPEC-63 (`llms.txt` plus the
+agent quickstart) are `done`; SPEC-64 aligned the npm wording across the docs.
+Current facts, commits, and verification runs are in
+[P6](#p6--distribution-and-public-listing-complete) below; the paragraphs that
+follow describe earlier snapshots and are kept as recorded.
 
 SPEC-1 through SPEC-36 are `done`; P3 (adoption and live end-to-end proof) is
 complete and committed. The P2 zero-override milestone remains complete.
@@ -118,14 +135,18 @@ paragraph above — 298/298 tests, 6 Markdown files/123 links, real `k6 v2.3.0` 
 are records of the P3 close at `1aee7ca`. The Node 18.20.8 408/408 result is a
 separate record at `8221d08` (SPEC-41), and the earlier close counts (224…358)
 appear in the change log at their own commits. None were re-run by SPEC-42
-(readiness audit) or SPEC-44 (documentation drift); the current tree verifies
-408 tests with real `k6 v2.4.0`, and the SPEC-44 validator run
-(`6 files / 132 links, 0 errors`) is recorded with the readiness audit. CI run
-IDs and the no-DNS/IP SSRF posture sign-off remain a human step.
+(readiness audit) or SPEC-44 (documentation drift). The current tree at
+`2736bad` (`v1.0.2`) was re-verified by SPEC-59 on 2026-12-02: **414/414**
+tests, **1/1** live e2e with real `k6 v2.4.0`, and the link validator at
+**6 files / 161 links, 0 errors**. The SPEC-44 validator run
+(`6 files / 132 links, 0 errors`) stays recorded with the readiness audit. The
+no-DNS/IP SSRF posture sign-off remains a human step; P6 release run IDs are
+recorded in the P6 section.
 
 P5 (public-release readiness, SPEC-42…51) is complete; see the P5 section
 below. The v1.0.0 tree was released as a GitHub Release tarball on 2026-11-25;
-npm publishing remains parked in SPEC-53.
+npm publishing is automated by SPEC-62 but not yet performed, and SPEC-53 tracks
+the human bootstrap.
 
 ## Work order (do not reorder without updating this file)
 
@@ -415,9 +436,10 @@ Claim → evidence → result:
   it is not hardened for production, persistence, TLS, or auth flows.
 - No Docker, k6 Cloud, npm publishing, or new CI providers were introduced at
   P3 time. Docker (SPEC-54) and the composite GitHub Action (SPEC-55) shipped
-  later as distribution channels; GHCR image publishing is tracked in SPEC-57
-  and npm publishing stays parked in SPEC-53. k6 Cloud remains out of scope and
-  CI stays on GitHub Actions.
+  later as distribution channels, GHCR image publishing shipped in v1.0.1
+  (SPEC-57, `done`), and npm publishing is automated by SPEC-62 but not yet
+  performed (SPEC-53). k6 Cloud remains out of scope and CI stays on GitHub
+  Actions.
 - P3 does not reopen P2 scope or close deferred items implicitly.
 
 #### P3 delivery decisions (as implemented)
@@ -629,7 +651,9 @@ P5 limitations and pending items:
   media types, security schemes other than bearer and header/query `apiKey`,
   selector include/exclude composition and tolerant matching, cookie jars and
   `Set-Cookie` handling, fetching/validating the real webhook consumer, and
-  DNS/IP-level SSRF filtering for remote specs. See the README limitations.
+  DNS/IP-level SSRF filtering for remote specs. The single current list is
+  [Deferred and out of scope (current)](#deferred-and-out-of-scope-current);
+  the README keeps the user-facing summary.
 
 #### P5 go/no-go record (2026-11-13)
 
@@ -669,11 +693,148 @@ P5 limitations and pending items:
 - **Visibility:** the repository is public, so the release URLs and `github:`
   installs work without authentication.
 
-## Explicit non-goals for this roadmap
+### P6 — distribution and public listing (complete)
 
-Scheduling/continuous runs, baseline/regression comparison, SLA thresholds,
-GraphQL/non-OpenAPI specs, k6 Cloud, and a Web UI remain deferred/out of scope
-unless the product owner reopens them. Do not create tickets for them here.
+Distribution work that followed P5, numbered P6 to match the P0…P5 convention;
+the board is authoritative for status. It ships packaging and public listing,
+not new product capability, and it does not reopen npm.
+
+| Order | Key | Ticket ID | Priority | Status | Title |
+|---|---|---|---|---|---|
+| 1 | SPEC-52 | `01M793HXRX3YG9549Y94M9TGGG` | high | done | Publish v1.0.0 as a GitHub Release tarball and record the release |
+| 2 | SPEC-54 | `01M89V0NKPHHBMY4EH9W0KKEGA` | high | done | Add Dockerfile and .dockerignore for a k6-enabled SpecWeaver image |
+| 3 | SPEC-55 | `01M89V0NM11YZQ7ABTNNHY6C2N` | high | done | Add root composite action.yml wrapping the SpecWeaver CLI |
+| 4 | SPEC-56 | `01M89V0NM82GP0WHGGA2KB9S5Y` | high | done | Add CI smoke-test job for the container and the composite action |
+| 5 | SPEC-57 | `01M89V0NMF52FTJGV2EJ8B0REB` | medium | done | Publish the k6-enabled image to GHCR on `v*` tags |
+| 6 | SPEC-58 | `01M89V0NMNFGDPCKJDV1J6DQMK` | medium | done | Document action and Docker usage and amend the ROADMAP scope limit |
+
+What shipped, per ticket:
+
+- **SPEC-52 — GitHub Release tarball.** `.github/workflows/publish.yml` turns a
+  `v*` tag push into a release: it rejects a tag that does not equal
+  `v{package.json version}`, refuses to replace an existing release, then runs
+  `npm test` and publishes `specweaver-<version>.tgz`, the byte-identical
+  `specweaver.tgz`, and `SHA256SUMS`. Commits: `f509035`, `8124fb3`,
+  `85bb656`, `7df6a69`, `00be6d7`.
+- **SPEC-54 — container image.** Multi-stage `Dockerfile` plus `.dockerignore`:
+  builds the CLI, installs k6 `v2.4.0` with checksum verification, and runs as
+  the non-root `node` user (uid 1000) with `WORKDIR /work` and
+  `ENTRYPOINT ["specweaver"]`. Commit: `7d4e058`.
+- **SPEC-55 — composite action.** Root `action.yml` installs the released
+  tarball (it never clones or builds), optionally sets up k6, runs the CLI, and
+  exposes `results-file` / `specweaver-version`;
+  `.github/scripts/resolve-tarball-url.sh` maps `latest` or `vX.Y.Z` to the
+  release URL and rejects anything else. Commit: `a04a479`.
+- **SPEC-56 — smoke CI.** `.github/workflows/smoke.yml` builds and runs the
+  image against the POC API and runs `uses: ./` with and without
+  `install-k6` on `pull_request`, `push` to `master`, and
+  `workflow_dispatch`. Commits: `d8d3a5b`, `a88fba6`, `23f42f6` (the last one
+  fixes an out-mount permission bug that only appeared on real runners).
+- **SPEC-57 — GHCR publishing.** `.github/workflows/ghcr-publish.yml` publishes
+  `ghcr.io/wmordy/specweaver` on `v*` tags with `contents: read` +
+  `packages: write`, a version guard before login, and provenance + SBOM
+  attestations. Commit: `59802c4`.
+- **SPEC-58 — docs.** README gained a three-entry-point table, a `## Docker`
+  section, and a `## GitHub Action` section with input/output tables;
+  `examples/github-actions/` added a runnable workflow template; this file's
+  blanket P3 "no Docker" limitation was amended. Commits: `1b4fe56`,
+  `134b918`.
+
+**SPEC-53 is not part of P6.** The npm registry channel is automated but not
+live: npm's first-publish 2FA gate blocked it, SPEC-61 renamed the package to
+`@wmordy/specweaver`, SPEC-62 added `.github/workflows/npm-publish.yml` with OIDC
+trusted publishing, and SPEC-63 landed the agent docs. No publish has happened,
+so SPEC-53 still tracks the human bootstrap (login + 2FA, a manual `1.0.2`
+publish, then `npm trust github ...`); see §Packaging and distribution below.
+
+#### P6 release and verification record (2026-12-02)
+
+- **Tag → commit:** `v1.0.0` → `f509035` (annotated object `987a74f`),
+  `v1.0.1` → `b044829` (object `5d199be`), `v1.0.2` → `2736bad`
+  (object `d98a802`).
+- **GitHub releases:** `v1.0.0` on 2026-11-25, `v1.0.1` and `v1.0.2` on
+  2026-12-02. Each carries `specweaver-<version>.tgz`, `specweaver.tgz`, and
+  `SHA256SUMS`; the v1.0.1 tarballs verify against
+  `5f345ac6a3b1ea4026237e57c992c3296f3b9721f3a2b814d182e219bff550e5`.
+- **Image:** `ghcr.io/wmordy/specweaver`, `linux/amd64` only. The v1.0.1
+  publish produced
+  `sha256:4be9ea401315fb98cd950623895bd07e89e79add207bcd9d8f40ab6f5f35ad52`
+  for `:1.0.1`, `:v1.0.1`, and the then-current `:latest`; the v1.0.2 publish
+  produced
+  `sha256:bfa4b47d268c8af0f421d4fa8b30e20cdf11a5b300dbe57f5bc3cef99508b87a`
+  for `:1.0.2`, `:v1.0.2`, and `:latest` (so `:latest` now points at 1.0.2).
+  The index also carries an `unknown/unknown` attestation manifest holding two
+  in-toto layers — `https://spdx.dev/Document` (SBOM) and
+  `https://slsa.dev/provenance/v1`. The package is publicly readable: an
+  anonymous `docker pull` succeeded without a registry login.
+- **Smoke:** run `46913851431` (push) and `46914136554`
+  (`workflow_dispatch`) are green on both jobs; the action log shows
+  `Downloading k6 version 2.4.0` for `k6-version: latest` and `12 checks
+  passed` for the POC run.
+- **Marketplace:**
+  <https://github.com/marketplace/actions/specweaver-k6-load-test> lists
+  `SpecWeaver k6 Load Test` at v1.0.2 with branding `activity` / `orange`. The
+  bare name `SpecWeaver` is unavailable because an unrelated `specweaver`
+  organization owns it; `uses:` paths are unaffected.
+- **Baseline:** SPEC-59 re-verified the `v1.0.2` tree (`2736bad`) on
+  2026-12-02 — `npm run build` clean, `npm test` **414/414**, live e2e **1/1**
+  with real `k6 v2.4.0`, link validator **6 files / 161 links, 0 errors**, and
+  a clean working tree.
+
+## Deferred and out of scope (current)
+
+One authoritative list. `README.md` §Limitations keeps the short user-facing
+summary and points here. Deferred means **not available**, not partially
+supported.
+
+### Packaging and distribution
+
+- **npm registry publishing.** Automated, not yet published. SPEC-61 renamed the
+  package to `@wmordy/specweaver` with `publishConfig.access: "public"`; SPEC-62
+  added `.github/workflows/npm-publish.yml` (tag-only, `id-token: write` OIDC
+  trusted publishing, version guard, already-published skip, header runbook);
+  SPEC-63 added `llms.txt` and `docs/agent-quickstart.md`. These changes are
+  on `master`, and no version exists on the registry — both
+  `@wmordy/specweaver` and `specweaver` return 404. The first publish is a human
+  bootstrap tracked in SPEC-53: `npm login` + 2FA, a manual `npm publish` of
+  `1.0.2` (the package must exist before a trusted publisher can be registered),
+  then `npm trust github @wmordy/specweaver --file npm-publish.yml --repo
+  WMordy/SpecWeaver --allow-publish`. A new trusted-publisher configuration
+  expires if no successful publish happens within 2 days. Until then, install
+  from the release tarball, the action, or the container image.
+- **Multi-arch container images.** Only `linux/amd64` is published; `arm64` and
+  other platforms are not built.
+
+### Generated requests
+
+- Media types outside JSON, `application/x-www-form-urlencoded`,
+  `multipart/form-data`, and `application/xml`, including parameterized
+  variants; `format: binary` parts send a fixed placeholder.
+- Security schemes other than bearer and header/query `apiKey`: `http`
+  basic/digest, `apiKey` in a cookie, `mutualTLS`, `openIdConnect`, and
+  `oauth2` are warn-only.
+- Cookie jars and `Set-Cookie` handling; generated cookies are static per
+  iteration.
+- Selector include/exclude composition and tolerant (fuzzy or case-insensitive)
+  matching; selectors stay additive and exact.
+- Fetching or validating a real webhook consumer; webhooks are exercised as
+  outbound requests.
+
+### Platform and scope
+
+- k6 Cloud and hosted load-testing services.
+- DNS/IP-level SSRF filtering for remote specs; the operator owns the
+  configured URLs.
+- A Web UI, scheduling/continuous runs, baseline/regression comparison, SLA
+  thresholds, and GraphQL/non-OpenAPI specs.
+
+### MCP server integration (roadmap note only)
+
+An MCP server would expose SpecWeaver's generation and run steps as tools an
+agent can call. It is **not designed, not implemented, and not committed**, and
+it deliberately has no ticket in this phase. The note exists so the idea is
+recorded rather than rediscovered; adding it would need its own planning pass.
+Do not create tickets for it here.
 
 ## Agent working protocol
 
@@ -889,3 +1050,30 @@ unless the product owner reopens them. Do not create tickets for them here.
   414/414 tests, live e2e, `npm audit --audit-level=high`, and the link/anchor
   validator (6 files, 138 links) pass. Released as a GitHub Release tarball on
   2026-11-25 (tag `v1.0.0` on `f509035`); npm publishing parked in SPEC-53.
+- 2026-11-25: v1.0.0 released as a GitHub Release tarball, closing SPEC-52
+  (`f509035`, `8124fb3`, `85bb656`, `7df6a69`, `00be6d7`): tag `v1.0.0` on
+  `f509035`, assets `specweaver-1.0.0.tgz`, `specweaver.tgz`, and `SHA256SUMS`.
+  npm publishing stayed parked in SPEC-53.
+- 2026-12-02: P6 delivered (SPEC-54…58, all `done`): container image
+  (`7d4e058`), composite action (`a04a479`), smoke CI (`d8d3a5b`, `a88fba6`,
+  `23f42f6`), GHCR publishing (`59802c4`), and docs (`1b4fe56`, `134b918`).
+  v1.0.1 shipped those channels; v1.0.2 renamed the action to
+  `SpecWeaver k6 Load Test` for GitHub Marketplace and added branding
+  (`2736bad`). Tags, image digests, smoke runs, and the listing are recorded in
+  the P6 section above.
+- 2026-12-02: SPEC-59 re-verified the `v1.0.2` tree (`2736bad`): 414/414 tests,
+  live e2e 1/1 with real `k6 v2.4.0`, link validator 6 files / 161 links with
+  0 errors, clean working tree. SPEC-60 then reconciled this file with the
+  board and code: snapshot refreshed to 2026-12-02, P6 recorded, the stale
+  "current tree" test count and GHCR-tracking claims corrected, and the
+  deferred list consolidated into one current section that includes the
+  roadmap-only MCP server note.
+- 2026-12-07: SPEC-61…63 (`done`, on `master`) prepared the npm
+  channel and agent discovery — package renamed to `@wmordy/specweaver` with
+  `publishConfig.access: "public"` and a scoped tarball pack rename; a tag-only
+  OIDC trusted-publishing workflow (`.github/workflows/npm-publish.yml`) with a
+  contract test, making it 415/415; and `llms.txt` plus
+  `docs/agent-quickstart.md` linked from README/AGENTS (link validator 7 files /
+  171 links, 0 errors). No npm publish was performed. SPEC-64 aligned the docs,
+  recording that the first publish remains a human bootstrap tracked in
+  SPEC-53.
